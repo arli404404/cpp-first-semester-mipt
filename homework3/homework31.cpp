@@ -41,7 +41,7 @@ double Average(const std::vector<Rec>& records) {
   if (records.empty()) {
     throw EmptyError();
   }
-  std::cout << static_cast<double>(sum) / records.size() << "\n";
+  return static_cast<double>(sum) / records.size();
 };
 
 int main() {
@@ -72,9 +72,13 @@ int main() {
         }
         records.pop_back();
       } else if (command == "list") {
+        if (records.empty()) {
+          std::cout << "empty";
+        } else {
         for (const auto& rec : records) {
           std::cout << rec.id << ":" << rec.score << " ";
         }
+      }
         std::cout << "\n";
       } else if (command == "avg") {
         std::cout << Average(records) << "\n";
