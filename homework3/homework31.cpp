@@ -81,8 +81,9 @@ int main() {
         records.pop_back();
       } else if (command == "list") {
         for (const auto& rec : records) {
-          std::cout << rec.id << " ";
+          std::cout << rec.id << ":" << rec.score << " ";
         }
+        std::cout << "\n";
       } else if (command == "avg") {
         int sum;
         int len;
@@ -90,6 +91,10 @@ int main() {
           len++;
           sum += rec.score;
         }
+        if (len == 0) {
+          throw EmptyError();
+        }
+        std::cout << sum << "\n";
       } else if (command == "stop") {
         break;
       }
