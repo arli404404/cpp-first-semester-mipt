@@ -1,79 +1,71 @@
-
-#include <algorithm>
-#include <concepts>
-#include <cstddef>
-#include <cstring>
 #include <exception>
-#include <functional>
 #include <iostream>
 #include <sstream>
-#include <stdexcept>
 #include <string>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 
 // command "avg" - returns the average score of all records;
 
-class LabError : public std::exception {
-};
+class LabError : public std::exception {};
 
 class ParseError : public LabError {
-public:
-    const char* what() const noexcept override {
-        return "error: unknown command";
-    }
+ public:
+  const char* what() const noexcept override { return "unknown command"; }
 };
 
 class RangeError : public LabError {
-public:
-    const char* what() const noexcept override {
-        return "error: score out of range";
-    }
+ public:
+  const char* what() const noexcept override { return "score out of range"; }
 };
 
 class StateError : public LabError {
-public:
-    const char* what() const noexcept override {
-        return "error: nothing to undo";
-    }
+ public:
+  const char* what() const noexcept override { return "nothing to undo"; }
 };
 
 class EmptyError : public LabError {
-public:
-    const char* what() const noexcept override {
-        return "error: records are empty";
-    }
+ public:
+  const char* what() const noexcept override { return "records are empty"; }
 };
 
 struct Rec {
   int id;
   int score;
 };
-// Functions.
+
+double Average(const std::vector<Rec>& records) {
+  int sum = 0;
+  for (const auto& rec : records) {
+    sum += rec.score;
+  }
+  if (records.empty()) {
+    throw EmptyError();
+  }
+  std::cout << static_cast<double>(sum) / records.size() << "\n";
+};
 
 int main() {
-    std::ios::sync_with_stdio(false);
-    std::cin.tie(nullptr);
-    std::vector<Rec> records;
-    std::string line;
-    
-    while(std::getline(std::cin, line)) {
-      try {
+  std::ios::sync_with_stdio(false);
+  std::cin.tie(nullptr);
+  std::vector<Rec> records;
+  std::string line;
+
+  while (std::getline(std::cin, line)) {
+    try {
       std::istringstream input(line);
       std::string command;
-      
-      command;
+
+      input >> command;
       if (command == "add") {
         int id;
         int score;
-        id >> score;
-        if (!(id >> score)) {
+        if (!(input >> id >> score)) {
           throw ParseError();
         }
         if ((score > 10) || (score < 0)) {
           throw RangeError();
         }
+        records.push_back({id, score});
       } else if (command == "undo") {
         if (records.empty()) {
           throw StateError();
@@ -85,23 +77,16 @@ int main() {
         }
         std::cout << "\n";
       } else if (command == "avg") {
-        int sum;
-        int len;
-        for (const auto& rec : records) {
-          len++;
-          sum += rec.score;
-        }
-        if (len == 0) {
-          throw EmptyError();
-        }
-        std::cout << sum << "\n";
+        std::cout << Average(records) << "\n";
       } else if (command == "stop") {
         break;
+      } else {
+        throw ParseError();
       }
-      } catch (const LabError& error) {
-        std::cout << error.what() << "\n";
-      }
+    } catch (const LabError& error) {
+      std::cout << "error: " << error.what() << "\n";
     }
+  }
 
-    return 0;
+  return 0;
 }
