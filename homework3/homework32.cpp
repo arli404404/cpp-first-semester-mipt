@@ -11,9 +11,8 @@ concept Printable = requires(std::ostream& out, const T& value) {
 };
 
 template <typename T, typename U>
-requires Printable<T> && Printable<U> &&
-         std::equality_comparable<T> &&
-         std::equality_comparable<U>
+  requires Printable<T> && Printable<U> && std::equality_comparable<T> &&
+           std::equality_comparable<U>
 class Pair {
  public:
   T first;
@@ -25,14 +24,11 @@ class Pair {
     return first == other.first && second == other.second;
   }
 
-  friend std::ostream& operator<<(std::ostream& out,
-                                  const Pair& pair) {
+  friend std::ostream& operator<<(std::ostream& out, const Pair& pair) {
     return out << '(' << pair.first << ", " << pair.second << ')';
   }
 
-  Pair<U, T> Swapped() const {
-    return Pair<U, T>(second, first);
-  }
+  Pair<U, T> Swapped() const { return Pair<U, T>(second, first); }
 };
 
 template <typename T>
@@ -48,8 +44,7 @@ void Print(const std::vector<T>& records) {
 
 template <typename T>
 bool CoorectIndex(const std::vector<T>& records, int i) {
-  return i >= 0 &&
-         static_cast<std::size_t>(i) < records.size();
+  return i >= 0 && static_cast<std::size_t>(i) < records.size();
 }
 
 template <typename T>
@@ -59,8 +54,7 @@ void Compare(const std::vector<T>& records, int i, int j) {
     return;
   }
 
-  std::cout << (records[i] == records[j] ? "equal" : "not equal")
-            << '\n';
+  std::cout << (records[i] == records[j] ? "equal" : "not equal") << '\n';
 }
 
 int main() {

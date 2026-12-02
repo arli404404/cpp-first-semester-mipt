@@ -12,9 +12,7 @@ class Draft {
  public:
   Draft() = default;
 
-  ~Draft() {
-    delete[] data_;
-  }
+  ~Draft() { delete[] data_; }
 
   Draft(const Draft& other) {
     if (other.size_ != 0) {
@@ -25,9 +23,7 @@ class Draft {
     }
   }
 
-  Draft(Draft&& other) noexcept {
-    Swap(other);
-  }
+  Draft(Draft&& other) noexcept { Swap(other); }
 
   Draft& operator=(const Draft& other) {
     Draft temp(other);
@@ -85,19 +81,14 @@ class Draft {
     size_ = req;
   }
 
-  void clear() noexcept {
-    size_ = 0;
-  }
+  void clear() noexcept { size_ = 0; }
 
-  friend std::ostream& operator<<(std::ostream& out,
-                                  const Draft& draft) {
+  friend std::ostream& operator<<(std::ostream& out, const Draft& draft) {
     if (draft.size_ == 0) {
       return out << "(empty)";
     }
 
-    return out.write(
-        draft.data_,
-        static_cast<std::streamsize>(draft.size_));
+    return out.write(draft.data_, static_cast<std::streamsize>(draft.size_));
   }
 
  private:
