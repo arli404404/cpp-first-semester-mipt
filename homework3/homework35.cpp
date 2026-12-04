@@ -1,27 +1,75 @@
-
-#include <algorithm>
-#include <concepts>
-#include <cstddef>
-#include <cstring>
-#include <exception>
-#include <functional>
 #include <iostream>
-#include <sstream>
 #include <stdexcept>
 #include <string>
-#include <unordered_map>
-#include <utility>
-#include <vector>
 
-// Description of the additional functionality.
+class TempFile {
+ public:
+  explicit TempFile(const std::string& name)
+      : name_(name) {
+    std::cout << "acquired " << name_ << '\n';
+    ++actcount_;
+    acq_ = true;
+  }
 
-// Classes and structures.
+  ~TempFile() {
+    if (acq_) {
+      acq_ = false;
+      --actcount_;
+      std::cout << "released " << name_ << '\n';
+    }
+  }
 
-// Functions.
+  TempFile(const TempFile&) = delete;
+  TempFile& operator=(const TempFile&) = delete;
+
+  void use() const {
+    if (acq_) {
+      std::cout << "using " << name_ << '\n';
+    }
+  }
+
+  void UseFor(const std::string& purpose) const {
+    if (acq_) {
+      std::cout << "using " << name_
+                << " for " << purpose << '\n';
+    }
+  }
+
+  static int ActiveCount() {
+    return actcount_;
+  }
+
+ private:
+  std::string name_;
+  bool acq_ = false;
+  inline static int actcount_ = 0;
+};
+
+void PrintState() {
+  if (TempFile::ActiveCount() == 0) {
+    std::cout << "free\n";
+  } else {
+    std::cout << "busy:" << TempFile::ActiveCount() << '\n';
+  }
+}
 
 int main() {
-    std::ios::sync_with_stdio(false);
-    std::cin.tie(nullptr);
+  {
+    TempFile printer("lab-printer");
+    printer.use();
+    printer.UseFor("report");
+  }
 
-    return 0;
+  PrintState();
+
+  try {
+    TempFile printer("lab-printer");
+    throw std::runtime_error("simulated failure");
+  } catch (const std::exception& error) {
+    std::cout << "error: " << error.what() << '\n';
+  }
+
+  PrintState();
+
+  return 0;
 }
